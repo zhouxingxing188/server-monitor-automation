@@ -1,0 +1,42 @@
+# 服务器健康检查配置
+health_check:
+  cpu:
+    warning: 70    # CPU使用率警告阈值（%）
+    critical: 90   # CPU使用率严重告警阈值（%）
+  memory:
+    warning: 75    # 内存使用率警告阈值（%）
+    critical: 90   # 内存使用率严重告警阈值（%）
+  disk:
+    warning: 80    # 磁盘使用率警告阈值（%）
+    critical: 95  # 磁盘使用率严重告警阈值（%）
+  load:
+    warning_ratio: 0.8   # 系统负载警告阈值（CPU核心数倍数）
+    critical_ratio: 1.0  # 系统负载严重告警阈值
+
+# 端口检查列表（必须是列表格式，用-开头）
+ports:
+  - 22    # SSH
+  - 80    # HTTP
+  - 443   # HTTPS
+  - 3306  # MySQL
+
+# 日志分析配置
+log_analyzer:
+  nginx_log_path: "./sample_logs/access.log"
+  top_n: 10  # 显示访问量最高的前N个IP
+
+# 备份工具配置
+backup:
+  source_dirs:
+    - "/var/log"
+    - "/etc/nginx"
+  backup_root: "./backups"
+  retention_days: 7  # 备份文件保留天数
+  log_file: "./backups/backup.log"
+
+# 批量执行工具配置
+batch_run:
+  server_list: "./servers.txt"
+  ssh_port: 22
+  ssh_user: "root"
+  timeout: 30
