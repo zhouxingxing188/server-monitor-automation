@@ -227,6 +227,9 @@ chmod +x backup.sh
 
 # 模拟运行（预览操作，不实际执行）
 ./backup.sh --dry-run
+
+#备份文件完整性校验
+python backup.py verify ./backups/xxx.tar.gz
 ```
 
 **用法（backup.py）:**
@@ -243,6 +246,9 @@ python backup.py -s C:\MyApp\logs -s C:\MyApp\config -d D:\backups
 
 # 模拟运行
 python backup.py --dry-run
+
+# 校验备份文件完整性（替换为你的备份文件路径）
+python backup.py verify "D:\test_backups\xxx.tar.gz"
 ```
 
 **Windows 下运行 backup.sh 的方法:**

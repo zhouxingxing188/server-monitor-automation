@@ -14,8 +14,10 @@ import re
 import argparse
 import tarfile
 import logging
+import hashlib
 from datetime import datetime, timedelta
 from pathlib import Path
+
 
 # 尝试加载 yaml 配置
 try:
@@ -102,7 +104,14 @@ def _default_config():
             'log_file': './backups/backup.log',
         }
     }
-
+# ✅ 在这里插入MD5校验函数（完美位置）
+def calculate_md5(file_path):
+    """计算文件的MD5校验值，支持大文件分块读取，避免内存溢出"""
+    md5_hash = hashlib.md5()
+    with open(file_path, "rb") as f:
+        for chunk in iter(lambda: f.read(4096), b""):
+            md5_hash.update(chunk)
+    return md5_hash.hexdigest()
 
 # ---- 日志配置 ----
 
@@ -196,12 +205,22 @@ def create_backup(source_dir, backup_root, date_str, logger, dry_run=False):
 
     try:
         with tarfile.open(archive_path, 'w:gz') as tar:
-            tar.add(source_dir, arcname=os.path.basename(source_dir))
+#            tar.add(source_dir, arcname=os.path.basename(source_dir))
+# 处理文件名，去掉开头的点，避免生成._开头的隐藏文件
+            arcname = os.path.basename(source_dir).lstrip('.')
+            tar.add(source_dir, arcname=arcname)
 
         # 获取备份文件大小
         size_bytes = os.path.getsize(archive_path)
         size_str = _format_size(size_bytes)
         logger.info(f"备份完成: {archive_path} (大小: {size_str})")
+        # 生成MD5校验文件
+        md5_value = calculate_md5(archive_path)
+        md5_file = f"{archive_path}.md5"
+        with open(md5_file, "w", encoding="utf-8") as f:
+            f.write(f"{md5_value}  {os.path.basename(archive_path)}")
+        logger.info(f"生成MD5校验文件：{md5_file}")
+
         return True
     except Exception as e:
         logger.error(f"备份失败: {source_dir} - {e}")
@@ -399,4 +418,24 @@ Windows示例:
 
 
 if __name__ == '__main__':
+    #支持校验文件备份完整性
+    if len(sys.argv) == 3 and sys.argv[1] == "verify":
+        backup_file = sys.argv[2]
+        md5_file = f"{backup_file}.md5"
+        if not os.path.exists(md5_file):
+            print(f"错误：校验文件 {md5_file} 不存在")
+            sys.exit(1)
+
+        with open(md5_file, "r",encoding="utf-8") as f:
+            saved_md5 = f.read().split()[0]
+
+        current_md5 = calculate_md5(backup_file)
+
+        if current_md5 == saved_md5:
+            print(f"校验通过！文件 {backup_file} 完整无损")
+            sys.exit(0)
+        else:
+            print(f"校验失败！ 文件 {backup_file} 已损坏或被篡改")
+        sys.exit(1)
+
     main()

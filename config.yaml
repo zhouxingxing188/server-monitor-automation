@@ -1,3 +1,6 @@
+# ops-toolbox 运维工具集配置文件
+# 支持：健康检查、自动备份、日志分析、批量执行
+# 配置项说明：所有工具的参数均可在此文件中统一调整
 # 服务器健康检查配置
 health_check:
   cpu:
@@ -28,8 +31,9 @@ log_analyzer:
 # 备份工具配置
 backup:
   source_dirs:
-    - "/var/log"
-    - "/etc/nginx"
+    - "./test_dir"
+#    - "/var/log"
+#    - "/etc/nginx"
   backup_root: "./backups"
   retention_days: 7  # 备份文件保留天数
   log_file: "./backups/backup.log"
